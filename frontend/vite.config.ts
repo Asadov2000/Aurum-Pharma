@@ -140,12 +140,22 @@ function splitRuntimeDependencies(id: string): string | undefined {
   return undefined;
 }
 
+const previewApiTarget = process.env.AURUM_API_PROXY_TARGET;
+
 export default defineConfig(({ mode }) => ({
   plugins: [react()],
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
+  },
+  preview: {
+    proxy: previewApiTarget
+      ? {
+          "/api/": { target: previewApiTarget, changeOrigin: true },
+          "^/healthz(?:\\?|$)": { target: previewApiTarget, changeOrigin: true },
+        }
+      : undefined,
   },
   server: {
     host: "0.0.0.0",
